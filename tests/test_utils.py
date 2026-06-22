@@ -7,7 +7,8 @@ from utils import compile_patterns, dedupe_preserve_order, find_iocs, important_
 
 class UtilsTests(unittest.TestCase):
     def test_ioc_detection_case_insensitive(self):
-        text = Path("/home/runner/work/stego-scanner/stego-scanner/tests/fixtures/sample_strings.txt").read_text(encoding="utf-8")
+        fixture_path = Path(__file__).parent / "fixtures" / "sample_strings.txt"
+        text = fixture_path.read_text(encoding="utf-8")
         patterns = compile_patterns()
         iocs = find_iocs(text, patterns)
         self.assertIn("FLAG{example_secret}", iocs)

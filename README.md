@@ -42,16 +42,16 @@ python3 scanner.py
 CLI mode:
 
 ```bash
-python3 scanner.py --file /absolute/path/image.png --output /absolute/path/results
+python3 scanner.py --file /path/to/image.png --output /path/to/results
 ```
 
 Export reports:
 
 ```bash
 python3 scanner.py \
-  --file /absolute/path/image.png \
-  --txt-report /absolute/path/report.txt \
-  --json-report /absolute/path/report.json
+  --file /path/to/image.png \
+  --txt-report /path/to/report.txt \
+  --json-report /path/to/report.json
 ```
 
 ## 🧪 Tests
