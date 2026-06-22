@@ -126,6 +126,7 @@ def analyze_entropy_chunks(
     chunk_size: int = 1024,
     high_threshold: float = 7.5,
     low_threshold: float = 1.0,
+    max_findings: int = 200,
 ) -> List[dict]:
     findings: list[dict] = []
     with open(file_path, "rb") as handle:
@@ -144,7 +145,11 @@ def analyze_entropy_chunks(
                         "reason": "high" if score >= high_threshold else "low",
                     }
                 )
+                if len(findings) >= max_findings:
+                    break
             offset += len(chunk)
+            if len(findings) >= max_findings:
+                break
     return findings
 
 

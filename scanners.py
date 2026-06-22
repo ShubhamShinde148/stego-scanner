@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import uuid
 from pathlib import Path
 from typing import Callable
 
@@ -136,7 +137,8 @@ def scan_file(
         raise ValueError(f"Unsupported file type: {extension}")
 
     stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%d_%H%M%S_%f")
-    artifact_dir = ensure_dir(Path(output_root) / f"scan_{Path(file_path).stem}_{stamp}")
+    unique_suffix = uuid.uuid4().hex[:8]
+    artifact_dir = ensure_dir(Path(output_root) / f"scan_{Path(file_path).stem}_{stamp}_{unique_suffix}")
 
     compiled_patterns = compile_patterns(regex_patterns)
     steps = _tool_steps(file_path, artifact_dir, extension)
