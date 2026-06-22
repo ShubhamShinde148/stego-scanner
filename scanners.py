@@ -117,6 +117,13 @@ def _count_carved_files(root: Path) -> int:
     return count
 
 
+def _count_carved_files_in_dirs(directories: list[Path]) -> int:
+    total = 0
+    for directory in directories:
+        total += _count_carved_files(directory)
+    return total
+
+
 def scan_file(
     file_path: str,
     output_root: str = "results",
@@ -203,7 +210,7 @@ def scan_file(
             break
 
     indicators = dedupe_preserve_order(indicators)
-    carved_files_count = _count_carved_files(artifact_dir / "foremost") + _count_carved_files(artifact_dir / "binwalk")
+    carved_files_count = _count_carved_files_in_dirs([artifact_dir / "foremost", artifact_dir / "binwalk"])
 
     summary = {
         "ioc_count": len(indicators),
