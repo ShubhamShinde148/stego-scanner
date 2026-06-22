@@ -1,0 +1,4 @@
+random line
+FLAG{example_secret}
+another line
+ctf{demo_flag}

@@ -1,127 +1,67 @@
-import os
-import subprocess
-import tkinter as tk
-from tkinter import filedialog, scrolledtext
-from PIL import Image
+import argparse
+import json
+import shutil
+from pathlib import Path
 
-# 🔍 Keywords for flag detection
-KEYWORDS = ["flag{", "ctf{", "hack{"]
+from reporting import report_to_text, save_json_report, save_text_report
+from scanners import SUPPORTED_FILE_TYPES, required_tools_for_extension, scan_file
 
-selected_file = None
 
-# -----------------------------
-# 🔧 Run system command
-# -----------------------------
-def run_cmd(cmd):
-    try:
-        return subprocess.getoutput(cmd)
-    except:
-        return "Error running command"
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Stego Scanner")
+    parser.add_argument("--file", help="Path to input file for CLI scan")
+    parser.add_argument("--output", default="results", help="Output directory for artifacts")
+    parser.add_argument("--timeout", type=int, default=25, help="Timeout per external command")
+    parser.add_argument("--txt-report", help="Write text report to path")
+    parser.add_argument("--json-report", help="Write JSON report to path")
+    parser.add_argument("--check-tools", action="store_true", help="Show required tools for selected file type")
+    return parser.parse_args()
 
-# -----------------------------
-# 🔥 Highlight important lines
-# -----------------------------
-def highlight(text):
-    for line in text.split("\n"):
-        if any(k in line.lower() for k in KEYWORDS):
-            output.insert(tk.END, "🔥 " + line + "\n", "red")
-        else:
-            output.insert(tk.END, line + "\n")
 
-# -----------------------------
-# 📂 Select PNG file
-# -----------------------------
-def choose_file():
-    global selected_file
-    selected_file = filedialog.askopenfilename(
-        filetypes=[("PNG Files", "*.png")]
-    )
-    if selected_file:
-        output.insert(tk.END, f"\n📁 Selected: {selected_file}\n")
+def check_tools(extension: str) -> dict:
+    tools = required_tools_for_extension(extension)
+    missing = [tool for tool in tools if shutil.which(tool) is None]
+    return {"required": tools, "missing": missing}
 
-# -----------------------------
-# 🎨 RGB Channel Split
-# -----------------------------
-def split_rgb(image_path):
-    folder = "results"
-    os.makedirs(folder, exist_ok=True)
 
-    img = Image.open(image_path)
-    r, g, b = img.split()
+def run_cli(args: argparse.Namespace) -> int:
+    file_path = Path(args.file).expanduser().resolve()
+    extension = file_path.suffix.lower()
+    if extension not in SUPPORTED_FILE_TYPES:
+        print(f"Unsupported file type: {extension}. Supported: {sorted(SUPPORTED_FILE_TYPES)}")
+        return 1
 
-    r.save(f"{folder}/R.png")
-    g.save(f"{folder}/G.png")
-    b.save(f"{folder}/B.png")
+    tool_status = check_tools(extension)
+    print(json.dumps(tool_status, indent=2))
 
-    output.insert(tk.END, "🎨 RGB channels saved in 'results/' folder\n")
+    report = scan_file(str(file_path), output_root=args.output, timeout=args.timeout)
+    print(report_to_text(report))
 
-# -----------------------------
-# 🚀 Main Scan Function
-# -----------------------------
-def scan():
-    output.delete(1.0, tk.END)
+    if args.txt_report:
+        save_text_report(report, args.txt_report)
+        print(f"Saved TXT report: {args.txt_report}")
 
-    if not selected_file:
-        output.insert(tk.END, "❌ Please select a PNG file first\n")
-        return
+    if args.json_report:
+        save_json_report(report, args.json_report)
+        print(f"Saved JSON report: {args.json_report}")
 
-    f = selected_file
-    output.insert(tk.END, f"\n===== Scanning: {f} =====\n\n")
+    return 0
 
-    # STRINGS
-    output.insert(tk.END, "\n[1] 🔤 Strings Scan\n")
-    highlight(run_cmd(f"strings \"{f}\""))
 
-    # EXIF
-    output.insert(tk.END, "\n[2] 📸 EXIF Metadata\n")
-    highlight(run_cmd(f"exiftool \"{f}\""))
+def main() -> int:
+    args = parse_args()
+    if args.file:
+        return run_cli(args)
 
-    # BINWALK
-    output.insert(tk.END, "\n[3] 📦 Binwalk Scan\n")
-    highlight(run_cmd(f"binwalk -e \"{f}\""))
+    if args.check_tools:
+        print("Use --file <path> with --check-tools to validate dependencies for a specific file type.")
+        return 0
 
-    # ZSTEG
-    output.insert(tk.END, "\n[4] 🔎 Zsteg Scan\n")
-    highlight(run_cmd(f"zsteg -a \"{f}\""))
+    from ui import run_ui
 
-    # STEGHIDE
-    output.insert(tk.END, "\n[5] 🔐 Steghide Extract\n")
-    highlight(run_cmd(f"steghide extract -sf \"{f}\" -p ''"))
+    run_ui()
+    return 0
 
-    # FOREMOST
-    output.insert(tk.END, "\n[6] 🧩 Foremost Carving\n")
-    highlight(run_cmd(f"foremost -i \"{f}\" -o results/foremost"))
 
-    # HEX DUMP
-    output.insert(tk.END, "\n[7] 🧠 Hex Dump\n")
-    highlight(run_cmd(f"xxd \"{f}\""))
-
-    # RGB SPLIT
-    output.insert(tk.END, "\n[8] 🎨 RGB Analysis\n")
-    split_rgb(f)
-
-    output.insert(tk.END, "\n✅ Scan Completed!\n")
-
-# -----------------------------
-# 🖥️ GUI Setup
-# -----------------------------
-root = tk.Tk()
-root.title("🔥 Stego Scanner GUI Tool")
-root.geometry("900x600")
-
-# Buttons
-file_btn = tk.Button(root, text="📂 Select PNG", command=choose_file)
-file_btn.pack(pady=5)
-
-scan_btn = tk.Button(root, text="🔥 Start Scan", command=scan)
-scan_btn.pack(pady=5)
-
-# Output box
-output = scrolledtext.ScrolledText(root, width=110, height=30)
-output.pack(padx=10, pady=10)
-
-# Highlight style
-output.tag_config("red", foreground="red")
-
-# Run GUI
-root.mainloop()
+if __name__ == "__main__":
+    raise SystemExit(main())
