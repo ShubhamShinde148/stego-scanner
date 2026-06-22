@@ -1,48 +1,64 @@
-# 🔥 Stego Scanner GUI Tool
+# 🔥 Stego Scanner
 
-A powerful Python GUI tool for scanning PNG images for hidden data using multiple forensic and steganography tools.
+A Python steganography triage tool with GUI + CLI modes for scanning media files and surfacing high-signal indicators.
 
 ## 🚀 Features
 
-* Multi-tool scanning:
-
-  * strings
-  * exiftool
-  * binwalk
-  * zsteg
-  * steghide
-  * foremost
-* RGB channel extraction
-* Hex dump analysis
-* Auto flag detection (flag{}, hack{}, ctf{})
-* GUI interface
+- Safe subprocess execution (no shell command string building)
+- Per-tool dependency checks with clear missing-tool messages
+- Timeout-protected command execution and robust error handling
+- Multi-format support: PNG, JPG/JPEG, BMP, WAV
+- IOC/flag detection using configurable regex patterns
+- Entropy chunk analysis + suspicious signature offset detection
+- Deduplicated findings summary (IOCs, suspicious metadata, carved files)
+- Background-thread GUI scanning with progress + per-step status
+- Report export to TXT and JSON
+- Structured artifact output directory per scan
+- CLI mode for automation/headless usage
 
 ## 🛠 Requirements
 
 Install system tools:
 
 ```bash
-sudo apt install steghide exiftool binwalk foremost
+sudo apt install steghide exiftool binwalk foremost xxd
 gem install zsteg
 ```
 
 Install Python dependency:
 
 ```bash
-pip install pillow
+pip install -r requirements.txt
 ```
 
 ## ▶️ Run
+
+GUI mode:
 
 ```bash
 python3 scanner.py
 ```
 
-## 📸 Output
+CLI mode:
 
-* GUI window with highlighted flags
-* Extracted RGB images
-* Multi-tool scan results
+```bash
+python3 scanner.py --file /absolute/path/image.png --output /absolute/path/results
+```
+
+Export reports:
+
+```bash
+python3 scanner.py \
+  --file /absolute/path/image.png \
+  --txt-report /absolute/path/report.txt \
+  --json-report /absolute/path/report.json
+```
+
+## 🧪 Tests
+
+```bash
+python3 -m unittest discover -s tests
+```
 
 ## ⚠️ Disclaimer
 
