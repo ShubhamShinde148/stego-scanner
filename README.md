@@ -25,6 +25,8 @@ sudo apt install steghide exiftool binwalk foremost xxd
 gem install zsteg
 ```
 
+Note: on some distributions `xxd` is provided by `vim-common`.
+
 Install Python dependency:
 
 ```bash

@@ -14,7 +14,7 @@ DEFAULT_IOC_PATTERNS = [
     r"hack\{[^\n\r\}]{0,200}\}",
     r"AKIA[0-9A-Z]{16}",
     r"ghp_[A-Za-z0-9]{20,}",
-    r"[A-Fa-f0-9]{32}",
+    r"\b[A-Fa-f0-9]{32}\b",
 ]
 
 SUSPICIOUS_SIGNATURES = {
@@ -103,7 +103,7 @@ def safe_run_command(args: Sequence[str], timeout: int = 25) -> dict:
     except Exception as exc:  # pragma: no cover - defensive fallback
         return {
             "status": "error",
-            "output": f"Error running command: {exc}",
+            "output": f"Error running '{binary}': {exc}",
             "returncode": None,
             "timed_out": False,
         }

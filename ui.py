@@ -101,7 +101,7 @@ class StegoScannerUI:
             kind = event[0]
             if kind == "progress":
                 _, step_name, status, current, total = event
-                pct = int((current / max(total, 1)) * 100)
+                pct = min(100, int((current / max(total, 1)) * 100))
                 self.progress_var.set(pct)
                 self.status_label.config(text=f"{step_name}: {status}")
             elif kind == "done":

@@ -112,7 +112,7 @@ def _count_carved_files(root: Path) -> int:
     if not root.exists():
         return 0
     count = 0
-    for _, _, files in os.walk(root):
+    for _dirpath, _dirnames, files in os.walk(root):
         count += len([name for name in files if name not in {"audit.txt"}])
     return count
 
@@ -135,7 +135,7 @@ def scan_file(
     if extension not in SUPPORTED_FILE_TYPES:
         raise ValueError(f"Unsupported file type: {extension}")
 
-    stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%d_%H%M%S")
+    stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%d_%H%M%S_%f")
     artifact_dir = ensure_dir(Path(output_root) / f"scan_{Path(file_path).stem}_{stamp}")
 
     compiled_patterns = compile_patterns(regex_patterns)
