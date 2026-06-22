@@ -11,6 +11,8 @@ from scanners import scan_file
 
 
 class StegoScannerUI:
+    IMPORTANT_LINE_LIMIT = 10
+
     def __init__(self) -> None:
         self.root = tk.Tk()
         self.root.title("Stego Scanner")
@@ -140,7 +142,7 @@ class StegoScannerUI:
             important = step.get("important_lines", [])
             if important:
                 self.output.insert(tk.END, "  Important lines:\n")
-                for line in important[:10]:
+                for line in important[: self.IMPORTANT_LINE_LIMIT]:
                     self.output.insert(tk.END, f"    - {line}\n", "important")
             self.output.insert(tk.END, "  Output:\n")
             self.output.insert(tk.END, step.get("collapsed_output", "") + "\n\n")

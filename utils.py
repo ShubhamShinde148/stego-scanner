@@ -148,8 +148,6 @@ def analyze_entropy_chunks(
                 if len(findings) >= max_findings:
                     break
             offset += len(chunk)
-            if len(findings) >= max_findings:
-                break
     return findings
 
 

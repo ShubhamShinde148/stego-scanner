@@ -63,7 +63,7 @@ def _tool_steps(file_path: str, artifact_dir: Path, extension: str) -> list[dict
                 "",
                 "-f",
             ],
-            "extensions": {".jpg", ".jpeg", ".bmp", ".wav", ".png"},
+            "extensions": {".jpg", ".jpeg", ".bmp", ".wav"},
         },
         {
             "name": "Foremost Carving",
